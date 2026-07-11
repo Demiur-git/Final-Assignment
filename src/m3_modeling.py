@@ -1,4 +1,5 @@
 import os
+import random
 import numpy as np
 import pandas as pd
 import geopandas as gpd
@@ -8,7 +9,7 @@ import tensorflow.keras as keras
 from tensorflow.keras import layers
 from sklearn.ensemble import RandomForestRegressor
 from src.m2_visualization import load_taxi_zones
-import random
+
 
 #设置全局随机种子,保证结果可复现
 random.seed(42)
