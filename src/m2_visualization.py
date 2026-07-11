@@ -15,6 +15,7 @@ zones_gdf = None
 
 #输出目录
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA_DIR = os.path.join(BASE_DIR, 'data')
 OUTPUT_DIR = os.path.join(BASE_DIR, 'outputs')
 
 #出行需求时间规律
@@ -64,8 +65,7 @@ def plot_demand_time_pattern(df):
 def load_taxi_zones():
     global zones_gdf
     if zones_gdf is None:
-        zones_path = os.path.join(BASE_DIR, 'data', 'taxi_zones.shp')
-        zones_gdf = gpd.read_file(zones_path)
+        zones_gdf = gpd.read_file(os.path.join(DATA_DIR, 'taxi_zones.shp'))
         # 确保 LocationID 为整数，方便合并
         zones_gdf['LocationID'] = zones_gdf['LocationID'].astype(int)
     return zones_gdf
