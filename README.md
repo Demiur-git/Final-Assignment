@@ -56,3 +56,12 @@ gradio==6.20.0 <br>
 大模型兜底 <br>
 以上均不匹配时，调用 LLM 自由回答 <br>
 曼哈顿哪个区域出租车最多 <br>
+
+费用估算的费率关键字（第5项）<br>
+关键字                              对应费率<br>
+jfk/肯尼迪/JFK                      JFK机场 (2)<br>
+newark/纽瓦克                       Newark机场 (3)<br>
+nassau/拿骚/Westchester/威斯特彻斯特  Nassau/Westchester (4)<br>
+协商                                协商车费 (5)<br>
+拼车                                拼车 (6)<br>
+无关键字（默认）                      标准费率 (1)<br>
