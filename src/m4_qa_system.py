@@ -34,9 +34,10 @@ borough_map = {}
 
 #预处理数据
 def init_cache(df):
-    global zone_counts, zone_names, hour_demand, zone_hour_demand, borough_map
+    global do_zone_counts,zone_counts, zone_names, hour_demand, zone_hour_demand, borough_map
     #区域总需求
     zone_counts = df.groupby('PULocationID').size().to_dict()
+    do_zone_counts = df.groupby('DOLocationID').size().to_dict()
 
     #区域名称映射
     #如果已经加载了shp文件则直接使用，如果没有就用ID字符串
@@ -127,12 +128,18 @@ def answer_weekday_weekend_compare(hour):
 
 #区域排名
 def answer_top_zones(n=5, typ='pu'):
-    top = sorted(zone_counts.items(), key=lambda x: x[1], reverse=True)[:n]
+    if typ == 'do':
+        counts = do_zone_counts
+        action = '下车'
+    else:
+        counts = zone_counts
+        action = '上车'
+    top = sorted(counts.items(), key=lambda x: x[1], reverse=True)[:n]
     lines = []
     for zid, cnt in top:
         name = zone_names.get(zid, str(zid))
         lines.append(f"{name} (ID {zid}): {cnt} 次")
-    text = f"{'上车' if typ=='pu' else '下车'}量最高的 {n} 个区域：\n" + "\n".join(lines)
+    text = f"{action}量最高的 {n} 个区域：\n" + "\n".join(lines)
     text += "\n区域热度详情请查看图表"
     return text, M2_ZONE_CHART
 
@@ -336,5 +343,5 @@ def launch_gradio_qa(df, nn_model=None, api_key=None):
         submit.click(fn=handler, inputs=question, outputs=[answer,plot])
         quit_btn.click(fn=quit_app)
 
-    demo.launch(server_name="127.0.0.1", server_port=7860, inbrowser=True, prevent_thread_lock=False)
+    demo.launch(server_name="127.0.0.1", server_port=7860, inbrowser=True, prevent_thread_lock=False,allowed_paths=[OUTPUT_DIR])
 

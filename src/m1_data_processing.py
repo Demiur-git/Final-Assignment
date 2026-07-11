@@ -76,7 +76,7 @@ def detect_anomalies(df):
     #payment_type只有0，1，2，3，4，5，其他为异常值（6虽然有定义，但是对应的是作废的行程，我们也视为异常值处理，后续进行清理）
     anomalies['payment_type'] = ~df['payment_type'].isin([0, 1, 2, 3, 4, 5])
 
-    #时间列异常：pickup 不在2026-01范围内，或 dropoff <= pickup
+    #时间列异常：pickup 不在2026-01范围内（视为上车时间异常），或 dropoff <= pickup（视为下车时间异常）
     pickup = df['tpep_pickup_datetime']
     dropoff = df['tpep_dropoff_datetime']
     jan_start = pd.Timestamp('2026-01-01')
@@ -175,7 +175,7 @@ def create_features(df):
     duration_seconds = (df['tpep_dropoff_datetime'] - df['tpep_pickup_datetime']).dt.total_seconds()
     duration_hours = duration_seconds / 3600.0
     # 避免除零（前面已经将负时长这一异常消除），将不合理时长设为 NaN
-    df['avg_speed_mph'] = np.where(duration_seconds > 0 , df['trip_distance'] / duration_hours, np.nan)
+    df['avg_speed_mph'] = df['trip_distance'] / duration_hours
 
     #特征2：每英里费用(fare_per_mile)，含义：基本车费除以行驶里程，衡量单位距离的出行成本。
     #作用：结合费率类型、时段等可分析定价结构，偏差过大可能暗示绕路或计价器出现问题，可以用于费用预测建立回归模型，也可以作为衡量标准来判断是否存在绕路或计价器出问题等情况
@@ -188,8 +188,6 @@ def create_features(df):
     valid_fare = df['fare_amount'] > 0
     df['tip_ratio'] = np.where(is_credit & valid_fare, df['tip_amount'] / df['fare_amount'], np.nan)
 
-    #最后执行一次清洗操作，删除行程平均速度为缺失值的行
-    df = df.dropna(subset=['avg_speed_mph']).reset_index(drop=True)
 
     print("已生成衍生数据并对新发现的异常值进行数据清理")
     return df
